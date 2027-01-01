@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>¡Feliz Cumpleaños Marela!</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #090614; font-family: system-ui, -apple-system, sans-serif; color: #fff;
+    }
+    #hud {
+      position: fixed; top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; z-index: 10;
+    }
+    .badge {
+      background: rgba(15, 10, 30, 0.78); border: 1px solid rgba(180, 120, 255, 0.5);
+      padding: 8px 14px; border-radius: 16px; font-weight: 700; font-size: 14px;
+      backdrop-filter: blur(6px);
+    }
+    #toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      background: rgba(30, 15, 55, 0.92); border: 1px solid #d580ff;
+      padding: 10px 18px; border-radius: 14px; font-size: 14px; text-align: center;
+      opacity: 0; transition: opacity 0.35s; pointer-events: none; z-index: 15;
+      max-width: 90%;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Controles táctiles para celular */
+    #controls {
+      position: fixed; bottom: 20px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      z-index: 12; pointer-events: none;
+    }
+    .pad { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 54px); gap: 6px; pointer-events: auto; }
+    .turn-pad { display: flex; gap: 10px; pointer-events: auto; margin-bottom: 10px; }
+    .btn {
+      width: 54px; height: 54px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff; font-size: 22px; font-weight: bold;
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .btn:active, .btn.active { background: rgba(180, 90, 255, 0.55); border-color: #fff; }
+    .empty { visibility: hidden; }
+
+    /* Pantalla inicial y final */
+    .overlay {
+      position: fixed; inset: 0; background: radial-gradient(circle at center, rgba(45,15,75,0.92), rgba(8,5,18,0.96));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px; z-index: 30;
+    }
+    .overlay h1 { font-size: 28px; margin: 0 0 12px; color: #f3c4ff; text-shadow: 0 0 16px #b44cff; }
+    .overlay p { font-size: 16px; line-height: 1.5; max-width: 340px; margin: 0 0 22px; color: #e8def5; }
+    .start-btn {
+      background: linear-gradient(135deg, #9d4edd, #ff4d94); color: #fff;
+      border: none; border-radius: 26px; padding: 14px 32px; font-size: 18px; font-weight: 700;
+      box-shadow: 0 6px 20px rgba(180, 76, 255, 0.45);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div id="hud">
+    <div class="badge" id="counter">Objetos: 0 / 5</div>
+    <div class="badge" id="goal">Busca los 5 recuerdos</div>
+  </div>
+  <div id="toast"></div>
+
+  <div id="controls">
+    <div class="pad">
+      <div class="empty"></div>
+      <div class="btn" id="btnUp">▲</div>
+      <div class="empty"></div>
+      <div class="btn" id="btnLeft">◀</div>
+      <div class="btn" id="btnDown">▼</div>
+      <div class="btn" id="btnRight">▶</div>
+    </div>
+    <div class="turn-pad">
+      <div class="btn" id="btnTurnL">↺</div>
+      <div class="btn" id="btnTurnR">↻</div>
+    </div>
+  </div>
+
+  <!-- Pantalla de inicio -->
+  <div class="overlay" id="startScreen">
+    <h1>✨ Misión Especial ✨</h1>
+    <p>Explora la plaza nocturna y reúne los <strong>5 objetos especiales</strong> para abrir el portal de cumpleaños.<br><br>Usa las flechas para caminar y ↺ ↻ para girar.</p>
+    <button class="start-btn" id="startBtn">Empezar</button>
+  </div>
+
+  <!-- Pantalla final -->
+  <div class="overlay hidden" id="winScreen">
+    <h1>🎉 ¡FELIZ CUMPLEAÑOS MARELA! 🎉</h1>
+    <p>Reuniste todos los recuerdos y abriste el portal.<br>¡Que tengas un día increíble lleno de cosas bonitas!</p>
+    <button class="start-btn" onclick="location.reload()">Jugar otra vez</button>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    // --- Escena y cámara ---
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0718);
+    scene.fog = new THREE.FogExp2(0x0b0718, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 1.7, 11);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    // --- Luces ---
+    const hemi = new THREE.HemisphereLight(0xc299ff, 0x1a1026, 0.9);
+    scene.add(hemi);
+
+    const dirLight = new THREE.DirectionalLight(0xffe0b2, 0.6);
+    dirLight.position.set(8, 15, 6);
+    scene.add(dirLight);
+
+    // --- Suelo ---
+    const floorGeo = new THREE.CircleGeometry(22, 48);
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x1a142b, roughness: 0.85, metalness: 0.1 });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    // Borde circular decorativo
+    const ringGeo = new THREE.RingGeometry(19.5, 20.2, 48);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x8b4dff, side: THREE.DoubleSide });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.02;
+    scene.add(ring);
+
+    // --- Faroles en la plaza ---
+    function addLantern(x, z, color) {
+      const pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.12, 3.2, 8),
+        new THREE.MeshStandardMaterial({ color: 0x262033 })
+      );
+      pole.position.set(x, 1.6, z);
+      scene.add(pole);
+
+      const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 12, 12),
+        new THREE.MeshBasicMaterial({ color })
+      );
+      lamp.position.set(x, 3.2, z);
+      scene.add(lamp);
+
+      const pLight = new THREE.PointLight(color, 1.6, 10);
+      pLight.position.set(x, 3.2, z);
+      scene.add(pLight);
+    }
+    const lanternColors = [0xffb74d, 0xb388ff, 0xff80ab, 0x69f0ae, 0xffd54f, 0x7c4dff];
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2;
+      addLantern(Math.cos(ang) * 14, Math.sin(ang) * 14, lanternColors[i]);
+    }
+
+    // --- Portal central de cumpleaños ---
+    const portalGroup = new THREE.Group();
+    portalGroup.position.set(0, 2.2, 0);
+    const portalFrame = new THREE.Mesh(
+      new THREE.TorusGeometry(2.1, 0.22, 16, 48),
+      new THREE.MeshStandardMaterial({ color: 0x4b2c7a, emissive: 0x2a0f4d, metalness: 0.6, roughness: 0.3 })
+    );
+    portalGroup.add(portalFrame);
+
+    const portalCoreMat = new THREE.MeshBasicMaterial({ color: 0x3b1e5a, transparent: true, opacity: 0.25, side: THREE.DoubleSide });
+    const portalCore = new THREE.Mesh(new THREE.CircleGeometry(1.9, 32), portalCoreMat);
+    portalGroup.add(portalCore);
+
+    const portalLight = new THREE.PointLight(0xd580ff, 0.4, 14);
+    portalGroup.add(portalLight);
+    scene.add(portalGroup);
+
+    // --- Los 5 objetos de anime ---
+    const items = [];
+    const itemDefs = [
+      { name: "Rosa elegante (Ouran High School Host Club)", color: 0xff3b7a, pos: [0, 1.2, -11], shape: "rose" },
+      { name: "Frasco de boticaria (The Apothecary's Diaries)", color: 0x38ef7d, pos: [10.5, 1.2, -4], shape: "potion" },
+      { name: "Pergamino de chakra (Naruto)", color: 0xffa726, pos: [7, 1.2, 8.5], shape: "scroll" },
+      { name: "Cristal de sombra (Solo Leveling)", color: 0x9b51e0, pos: [-7.5, 1.2, 8], shape: "crystal" },
+      { name: "Emblema de pandilla (Tokyo Revengers)", color: 0xffd54f, pos: [-11, 1.2, -3.5], shape: "emblem" }
+    ];
+
+    itemDefs.forEach(def => {
+      const group = new THREE.Group();
+      group.position.set(...def.pos);
+      const mat = new THREE.MeshStandardMaterial({ color: def.color, emissive: def.color, emissiveIntensity: 0.45, roughness: 0.25 });
+
+      let mesh;
+      if (def.shape === "rose") {
+        mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), mat);
+      } else if (def.shape === "potion") {
+        mesh = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), mat);
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.45, 12), mat);
+        neck.position.y = 0.52;
+        group.add(neck);
+      } else if (def.shape === "scroll") {
+        mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.15, 16), mat);
+        mesh.rotation.z = Math.PI / 3;
+      } else if (def.shape === "crystal") {
+        mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), mat);
+        mesh.scale.set(0.75, 1.35, 0.75);
+      } else {
+        mesh = new THREE.Mesh(new THREE.TorusKnotGeometry(0.36, 0.12, 48, 8), mat);
+      }
+      group.add(mesh);
+
+      const halo = new THREE.PointLight(def.color, 1.2, 6);
+      group.add(halo);
+
+      scene.add(group);
+      items.push({ group, def, collected: false });
+    });
+
+    // --- Estrellas en el cielo ---
+    const starsGeo = new THREE.BufferGeometry();
+    const starPositions = [];
+    for (let i = 0; i < 350; i++) {
+      starPositions.push((Math.random() - 0.5) * 90, Math.random() * 40 + 5, (Math.random() - 0.5) * 90);
+    }
+    starsGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+    const stars = new THREE.Points(starsGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.22 }));
+    scene.add(stars);
+
+    // --- Confeti 3D (al ganar) ---
+    let confetti = [];
+    let won = false;
+    function spawnConfetti() {
+      const colors = [0xff4d94, 0xffd54f, 0x9b51e0, 0x38ef7d, 0x4fc3f7];
+      for (let i = 0; i < 160; i++) {
+        const piece = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.25, 0.14),
+          new THREE.MeshBasicMaterial({ color: colors[i % colors.length], side: THREE.DoubleSide })
+        );
+        piece.position.set((Math.random() - 0.5) * 14, Math.random() * 8 + 4, (Math.random() - 0.5) * 14);
+        piece.userData = { vy: Math.random() * 0.04 + 0.02, rx: (Math.random() - 0.5) * 0.2, ry: (Math.random() - 0.5) * 0.2 };
+        scene.add(piece);
+        confetti.push(piece);
+      }
+    }
+
+    // --- Controles (táctil + teclado) ---
+    const state = { up: false, down: false, left: false, right: false, turnL: false, turnR: false };
+    let yaw = 0;
+    let started = false;
+    let collectedCount = 0;
+    let portalOpen = false;
+
+    function bindBtn(id, key) {
+      const el = document.getElementById(id);
+      const on = (e) => { e.preventDefault(); state[key] = true; el.classList.add('active'); };
+      const off = (e) => { e.preventDefault(); state[key] = false; el.classList.remove('active'); };
+      el.addEventListener('touchstart', on, { passive: false });
+      el.addEventListener('touchend', off, { passive: false });
+      el.addEventListener('touchcancel', off, { passive: false });
+      el.addEventListener('mousedown', on);
+      el.addEventListener('mouseup', off);
+      el.addEventListener('mouseleave', off);
+    }
+    bindBtn('btnUp', 'up');
+    bindBtn('btnDown', 'down');
+    bindBtn('btnLeft', 'left');
+    bindBtn('btnRight', 'right');
+    bindBtn('btnTurnL', 'turnL');
+    bindBtn('btnTurnR', 'turnR');
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') state.up = true;
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') state.down = true;
+      if (e.code === 'KeyA') state.left = true;
+      if (e.code === 'KeyD') state.right = true;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyQ') state.turnL = true;
+      if (e.code === 'ArrowRight' || e.code === 'KeyE') state.turnR = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') state.up = false;
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') state.down = false;
+      if (e.code === 'KeyA') state.left = false;
+      if (e.code === 'KeyD') state.right = false;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyQ') state.turnL = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyE') state.turnR = false;
+    });
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      document.getElementById('startScreen').classList.add('hidden');
+      started = true;
+    });
+
+    // Avisos en pantalla
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // --- Bucle principal ---
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      // Animación de objetos y portal
+      items.forEach((it, idx) => {
+        if (!it.collected) {
+          it.group.rotation.y += dt * 1.4;
+          it.group.position.y = 1.25 + Math.sin(t * 2.5 + idx) * 0.22;
+        }
+      });
+
+      portalGroup.rotation.y += dt * (portalOpen ? 1.5 : 0.35);
+
+      if (started && !won) {
+        const moveSpeed = 6.2 * dt;
+        const turnSpeed = 2.0 * dt;
+        if (state.turnL) yaw += turnSpeed;
+        if (state.turnR) yaw -= turnSpeed;
+
+        const forwardX = -Math.sin(yaw);
+        const forwardZ = -Math.cos(yaw);
+        const rightX = Math.cos(yaw);
+        const rightZ = -Math.sin(yaw);
+
+        let dx = 0, dz = 0;
+        if (state.up) { dx += forwardX; dz += forwardZ; }
+        if (state.down) { dx -= forwardX; dz -= forwardZ; }
+        if (state.right) { dx += rightX; dz += rightZ; }
+        if (state.left) { dx -= rightX; dz -= rightZ; }
+
+        if (dx !== 0 || dz !== 0) {
+          const len = Math.hypot(dx, dz);
+          camera.position.x += (dx / len) * moveSpeed;
+          camera.position.z += (dz / len) * moveSpeed;
+        }
+
+        // Limitar al borde de la plaza
+        const distFromCenter = Math.hypot(camera.position.x, camera.position.z);
+        if (distFromCenter > 18.5) {
+          camera.position.x = (camera.position.x / distFromCenter) * 18.5;
+          camera.position.z = (camera.position.z / distFromCenter) * 18.5;
+        }
+
+        camera.rotation.order = 'YXZ';
+        camera.rotation.y = yaw;
+
+        // Revisar si recoge algún objeto
+        items.forEach(it => {
+          if (!it.collected) {
+            const d = Math.hypot(camera.position.x - it.group.position.x, camera.position.z - it.group.position.z);
+            if (d < 1.8) {
+              it.collected = true;
+              it.group.visible = false;
+              collectedCount++;
+              document.getElementById('counter').textContent = `Objetos: ${collectedCount} / 5`;
+              showToast(`¡Encontraste: ${it.def.name}!`);
+
+              if (collectedCount === 5) {
+                portalOpen = true;
+                portalCoreMat.color.setHex(0xff66cc);
+                portalCoreMat.opacity = 0.78;
+                portalLight.intensity = 3.5;
+                document.getElementById('goal').textContent = "¡Entra al portal central!";
+                showToast("✨ ¡El portal de cumpleaños se ha abierto en el centro!");
+              }
+            }
+          }
+        });
+
+        // Revisar si entra al portal abierto
+        if (portalOpen && distFromCenter < 2.2) {
+          won = true;
+          spawnConfetti();
+          document.getElementById('winScreen').classList.remove('hidden');
+        }
+      }
+
+      if (won) {
+        confetti.forEach(p => {
+          p.position.y -= p.userData.vy;
+          p.rotation.x += p.userData.rx;
+          p.rotation.y += p.userData.ry;
+          if (p.position.y < 0.2) p.position.y = 10;
+        });
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
