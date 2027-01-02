@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Misión Especial — Cumpleaños</title>
+  <title>Misión Especial — Plaza de los Recuerdos</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
     html, body {
@@ -18,68 +18,62 @@
     }
     .hud-group { display: flex; gap: 8px; align-items: center; pointer-events: auto; }
     .pill {
-      background: rgba(14, 8, 30, 0.82); border: 1px solid rgba(214, 140, 255, 0.45);
+      background: rgba(14, 8, 30, 0.84); border: 1px solid rgba(214, 140, 255, 0.5);
       padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      backdrop-filter: blur(8px);
     }
     .icon-btn {
-      background: rgba(20, 10, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(20, 10, 42, 0.88); border: 1px solid rgba(255, 255, 255, 0.3);
       color: #fff; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700;
     }
     #compass {
       position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 14;
-      background: rgba(12, 7, 26, 0.75); border: 1px solid rgba(255, 215, 120, 0.45);
+      background: rgba(12, 7, 26, 0.78); border: 1px solid rgba(255, 215, 120, 0.45);
       padding: 6px 16px; border-radius: 999px; font-size: 12px; letter-spacing: 0.4px;
-      pointer-events: none; text-align: center; white-width: max-content;
+      pointer-events: none; text-align: center; max-width: 92vw;
     }
     #toast {
-      position: fixed; top: 102px; left: 50%; transform: translateX(-50%); z-index: 18;
+      position: fixed; top: 104px; left: 50%; transform: translateX(-50%); z-index: 18;
       background: rgba(30, 12, 60, 0.95); border: 1px solid #f09cff;
       padding: 11px 18px; border-radius: 14px; font-size: 13px; text-align: center;
       max-width: 88%; opacity: 0; transition: opacity 0.25s; pointer-events: none;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
     }
     #toast.show { opacity: 1; }
 
-    /* Joystick virtual en móvil */
     #joyZone {
       position: fixed; left: 24px; bottom: 32px; width: 125px; height: 125px; z-index: 16;
       border-radius: 50%; background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(214, 150, 255, 0.35); backdrop-filter: blur(4px);
+      border: 1px solid rgba(214, 150, 255, 0.4); backdrop-filter: blur(4px);
     }
     #joyKnob {
       position: absolute; left: 50%; top: 50%; width: 50px; height: 50px;
       margin-left: -25px; margin-top: -25px; border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #ffffff, #bb6bf5 50%, #5c148c);
-      box-shadow: 0 0 16px rgba(187, 107, 245, 0.7);
+      box-shadow: 0 0 16px rgba(187, 107, 245, 0.75);
     }
-
-    /* Botón DASH */
     #dashBtn {
       position: fixed; right: 24px; bottom: 42px; z-index: 16;
       width: 72px; height: 72px; border-radius: 50%;
       background: linear-gradient(135deg, #ff4081, #7b1fa2);
       border: 2px solid rgba(255, 255, 255, 0.55); color: #fff;
       font-weight: 800; font-size: 13px; letter-spacing: 0.8px;
-      box-shadow: 0 6px 22px rgba(255, 64, 129, 0.45);
     }
     #dashBtn:active { transform: scale(0.92); }
     #swipeHint {
       position: fixed; right: 24px; bottom: 124px; z-index: 14;
-      font-size: 11px; color: rgba(255,255,255,0.6); pointer-events: none;
+      font-size: 11px; color: rgba(255,255,255,0.65); pointer-events: none;
     }
 
-    /* Ventana de pregunta / pista anime */
     #quizModal {
       position: fixed; inset: 0; z-index: 28;
-      background: rgba(8, 4, 18, 0.85); backdrop-filter: blur(6px);
+      background: rgba(8, 4, 18, 0.86); backdrop-filter: blur(6px);
       display: flex; align-items: center; justify-content: center; padding: 18px;
     }
     .card {
-      width: 100%; max-width: 380px;
-      background: linear-gradient(160deg, rgba(42, 16, 80, 0.96), rgba(14, 8, 30, 0.98));
-      border: 1px solid rgba(244, 156, 255, 0.6); border-radius: 20px;
-      padding: 22px; box-shadow: 0 16px 40px rgba(0,0,0,0.65);
+      width: 100%; max-width: 390px;
+      background: linear-gradient(160deg, rgba(42, 16, 80, 0.97), rgba(14, 8, 30, 0.99));
+      border: 1px solid rgba(244, 156, 255, 0.65); border-radius: 20px;
+      padding: 22px; box-shadow: 0 16px 40px rgba(0,0,0,0.7);
     }
     .tag { font-size: 12px; color: #f6b8ff; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
     .card h2 { margin: 6px 0 10px; font-size: 19px; color: #ffd666; }
@@ -87,12 +81,11 @@
     .opts { display: flex; flex-direction: column; gap: 9px; }
     .opt-btn {
       text-align: left; padding: 12px 14px; border-radius: 14px;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.24);
       color: #fff; font-size: 14px; font-weight: 600;
     }
     .opt-btn:active { background: rgba(199, 125, 255, 0.45); }
 
-    /* Cinemática final tipo video */
     #cinemaBarTop, #cinemaBarBottom {
       position: fixed; left: 0; right: 0; height: 11vh; background: #000; z-index: 24;
       transition: transform 0.6s ease; pointer-events: none;
@@ -110,7 +103,6 @@
     }
     #subtitles.show { opacity: 1; }
 
-    /* Pantallas inicio / final */
     .overlay {
       position: fixed; inset: 0; z-index: 35;
       background: radial-gradient(circle at top, rgba(82, 24, 135, 0.95), rgba(7, 3, 16, 0.98));
@@ -122,7 +114,6 @@
     .cta {
       background: linear-gradient(135deg, #ff4081, #9d4edd); color: #fff; border: none;
       border-radius: 999px; padding: 14px 34px; font-size: 17px; font-weight: 800;
-      box-shadow: 0 8px 24px rgba(157, 78, 221, 0.55);
     }
     .hidden { display: none !important; }
   </style>
@@ -157,14 +148,12 @@
   <div id="cinemaBarBottom"></div>
   <div id="subtitles"></div>
 
-  <!-- Pantalla de inicio (no dice el nombre para mantener la sorpresa) -->
   <div class="overlay" id="startOverlay">
     <h1>✨ Misión: Plaza de los Recuerdos ✨</h1>
-    <p>Explora la plaza, reúne los <strong>5 recuerdos especiales</strong> y activa el portal central.<br><br><strong>Joystick</strong> para caminar · <strong>Desliza la pantalla</strong> para mirar · Botón <strong>DASH</strong> para acelerar.</p>
+    <p>Explora la plaza nocturna, reúne los <strong>5 recuerdos</strong> y despierta el sello central.<br><br><strong>Joystick</strong> para caminar · <strong>Desliza</strong> para mirar · <strong>DASH</strong> para acelerar.</p>
     <button class="cta" id="startBtn">Iniciar misión</button>
   </div>
 
-  <!-- Pantalla final (Sorpresa) -->
   <div class="overlay hidden" id="endOverlay">
     <h1 style="color: #ffeb3b; text-shadow: 0 0 24px #ff5722;">🎉 ¡FELIZ CUMPLEAÑOS MARELA! 🎉</h1>
     <p id="endSummary">¡Conseguiste el Rango S! Que tengas un día increíble lleno de alegrías, buenos momentos y capítulos memorables.</p>
@@ -173,7 +162,7 @@
 
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script>
-    // --- Audio Sintético (Web Audio) ---
+    // --- Audio sintético ---
     let audioCtx = null, soundOn = true;
     function ensureAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -203,102 +192,164 @@
 
     // --- Escena 3D ---
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a0518);
-    scene.fog = new THREE.FogExp2(0x0a0518, 0.028);
+    scene.background = new THREE.Color(0x0b071d);
+    scene.fog = new THREE.FogExp2(0x0b071d, 0.022);
 
-    const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 140);
+    const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 180);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xd8b4fe, 0x180f30, 1.1));
-    const sun = new THREE.DirectionalLight(0xffe2f4, 0.75);
-    sun.position.set(12, 20, 10);
-    scene.add(sun);
+    scene.add(new THREE.HemisphereLight(0xd8b4fe, 0x1c1236, 1.15));
+    const moonLight = new THREE.DirectionalLight(0xe0e7ff, 0.85);
+    moonLight.position.set(14, 24, -18);
+    scene.add(moonLight);
 
-    // Suelo
+    // Luna visible en el cielo
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(4.2, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xf1f5ff })
+    );
+    moon.position.set(18, 28, -48);
+    scene.add(moon);
+
+    // Textura de adoquines generada con Canvas 2D
+    const stoneCanvas = document.createElement('canvas');
+    stoneCanvas.width = 512; stoneCanvas.height = 512;
+    const sctx = stoneCanvas.getContext('2d');
+    sctx.fillStyle = '#241c38';
+    sctx.fillRect(0, 0, 512, 512);
+    sctx.strokeStyle = '#120d21';
+    sctx.lineWidth = 4;
+    for (let y = 0; y < 512; y += 32) {
+      const offset = (y / 32) % 2 === 0 ? 0 : 32;
+      for (let x = -32; x < 512; x += 64) {
+        sctx.fillStyle = ((x + y) / 32) % 3 === 0 ? '#2b2142' : '#211934';
+        sctx.fillRect(x + offset + 2, y + 2, 60, 28);
+        sctx.strokeRect(x + offset, y, 64, 32);
+      }
+    }
+    const stoneTex = new THREE.CanvasTexture(stoneCanvas);
+    stoneTex.wrapS = stoneTex.wrapT = THREE.RepeatWrapping;
+    stoneTex.repeat.set(10, 10);
+
     const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(28, 64),
-      new THREE.MeshStandardMaterial({ color: 0x140e26, roughness: 0.85 })
+      new THREE.CircleGeometry(30, 64),
+      new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.85 })
     );
     ground.rotation.x = -Math.PI / 2;
     scene.add(ground);
 
-    const outerRing = new THREE.Mesh(
-      new THREE.RingGeometry(25.8, 26.5, 64),
-      new THREE.MeshBasicMaterial({ color: 0xc084fc, side: THREE.DoubleSide })
+    // Sello central apagado (sin texto de cumpleaños al inicio)
+    const sealRing = new THREE.Mesh(
+      new THREE.RingGeometry(3.4, 4.0, 48),
+      new THREE.MeshBasicMaterial({ color: 0x7c3aed, side: THREE.DoubleSide })
     );
-    outerRing.rotation.x = -Math.PI / 2; outerRing.position.y = 0.03;
-    scene.add(outerRing);
+    sealRing.rotation.x = -Math.PI / 2; sealRing.position.y = 0.04;
+    scene.add(sealRing);
 
     const quests = [
       {
         id: 'ouran', anime: 'Ouran High School Host Club', title: 'Rosa del Club',
-        color: 0xff5ca8, pos: [0, 1.35, -16], shape: 'rose',
-        q: '¿Qué es lo que más caracteriza el ambiente del Host Club?',
-        opts: ['Rosas, té y elegancia', 'Carreras de motos', 'Luchas ninja'],
-        hint: '¡Pista! Es un club de té rodeado de pétalos y hospitalidad.'
+        color: 0xff5ca8, pos: [-15.5, 1.35, -4], shape: 'rose',
+        q: '¿Qué detalle es un clásico del Host Club al recibir invitados?',
+        opts: ['Un dueto de piano', 'Rosas y una bienvenida elegante', 'Una carrera en patines'],
+        correctIndex: 1,
+        hint: '¡Pista! Piensa en pétalos, salón de té y etiqueta.'
       },
       {
         id: 'apothecary', anime: "The Apothecary's Diaries", title: 'Frasco de Maomao',
-        color: 0x34d399, pos: [15.2, 1.35, -5], shape: 'flask',
-        q: '¿Qué suele resolver Maomao con su gran ingenio?',
-        opts: ['Misterios, venenos y remedios', 'Aterrizajes espaciales', 'Torneos de fútbol'],
-        hint: '¡Pista! Examina hierbas, pócimas y secretos de palacio.'
+        color: 0x34d399, pos: [-7.5, 1.35, -16.5], shape: 'flask',
+        q: '¿Qué suele despertar más la curiosidad de Maomao?',
+        opts: ['Los torneos de esgrima', 'Los barcos piratas', 'Venenos, hierbas y enigmas'],
+        correctIndex: 2,
+        hint: '¡Pista! Ella analiza ingredientes y secretos del palacio.'
       },
       {
         id: 'naruto', anime: 'Naruto', title: 'Pergamino de Chakra',
-        color: 0xfb923c, pos: [9.5, 1.35, 13], shape: 'scroll',
-        q: '¿Qué simboliza nunca rendirse en el camino ninja?',
-        opts: ['Seguir adelante y cumplir promesas', 'Irse a dormir temprano', 'Cancelar la misión'],
-        hint: '¡Pista! El ninja persevera hasta alcanzar su meta.'
+        color: 0xfb923c, pos: [6.5, 1.35, -16.5], shape: 'scroll',
+        q: '¿Qué define el camino ninja ante una derrota?',
+        opts: ['Levantarse y seguir intentando', 'Cambiar de aldea sin avisar', 'Guardar el pergamino para siempre'],
+        correctIndex: 0,
+        hint: '¡Pista! Nunca rendirse es la regla principal.'
       },
       {
         id: 'solo', anime: 'Solo Leveling', title: 'Cristal de Sombra',
-        color: 0xa855f7, pos: [-9.5, 1.35, 13], shape: 'crystal',
-        q: '¿Qué sucede al completar misiones y subir de nivel?',
-        opts: ['Subes de rango (E → S)', 'Se borra tu personaje', 'Se apaga la pantalla'],
-        hint: '¡Pista! Cada reto te hace más fuerte en el sistema.'
+        color: 0xa855f7, pos: [15.8, 1.35, -7.5], shape: 'crystal',
+        q: '¿Qué ocurre cuando el sistema recompensa una misión?',
+        opts: ['Se reinicia el mapa', 'Subes de rango y despiertas poder', 'Pierdes tus habilidades'],
+        correctIndex: 1,
+        hint: '¡Pista! Del rango más bajo hacia la cima.'
       },
       {
-        id: 'tokyo', anime: 'Tokyo Revengers', title: 'Emblema de Pandilla',
-        color: 0xfacc15, pos: [-15.2, 1.35, -5], shape: 'emblem',
-        q: '¿Qué une a los amigos bajo las luces nocturnas?',
-        opts: ['Lealtad y protegerse entre sí', 'Vender helados', 'Aprender a tejer'],
-        hint: '¡Pista! Estar ahí para tus amigos, pase lo que pase.'
+        id: 'tokyo', anime: 'Tokyo Revengers', title: 'Emblema Nocturno',
+        color: 0xfacc15, pos: [14.5, 1.35, 9.5], shape: 'emblem',
+        q: '¿Qué sostiene a la pandilla en las noches difíciles?',
+        opts: ['Competir por trofeos', 'Evitar las calles', 'Lealtad y proteger a los suyos'],
+        correctIndex: 2,
+        hint: '¡Pista! Las promesas entre amigos.'
       }
     ];
 
-    // Caminos en estrella
-    quests.forEach(item => {
-      const target = new THREE.Vector3(item.pos[0], 0.04, item.pos[2]);
+    // Caminos brillantes + decorados temáticos alrededor de la plaza
+    quests.forEach((item, i) => {
+      const target = new THREE.Vector3(item.pos[0], 0.05, item.pos[2]);
       const len = target.length();
       const path = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.6, len),
-        new THREE.MeshBasicMaterial({ color: item.color, transparent: true, opacity: 0.32, side: THREE.DoubleSide })
+        new THREE.PlaneGeometry(1.9, len),
+        new THREE.MeshBasicMaterial({ color: item.color, transparent: true, opacity: 0.34, side: THREE.DoubleSide })
       );
       path.rotation.x = -Math.PI / 2;
       path.position.copy(target).multiplyScalar(0.5);
-      path.lookAt(target.x, 0.04, target.z);
+      path.lookAt(target.x, 0.05, target.z);
       path.rotateX(Math.PI / 2);
       scene.add(path);
 
-      // Farol / pilar temático
-      const pillar = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.18, 0.24, 4.2, 10),
-        new THREE.MeshStandardMaterial({ color: 0x24183d, emissive: item.color, emissiveIntensity: 0.28 })
-      );
-      pillar.position.set(item.pos[0] * 1.12, 2.1, item.pos[2] * 1.12);
-      scene.add(pillar);
+      // Escenografía perimetral inspirada en la ilustración
+      const bx = item.pos[0] * 1.24, bz = item.pos[2] * 1.24;
+      if (item.id === 'ouran') {
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.25, 12, 28, Math.PI), new THREE.MeshStandardMaterial({ color: 0xff80ab, emissive: 0x6b1438 }));
+        arch.position.set(bx, 0, bz); arch.rotation.y = Math.PI / 2;
+        scene.add(arch);
+      } else if (item.id === 'apothecary') {
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2.4, 4), new THREE.MeshStandardMaterial({ color: 0x1b4d3e, emissive: 0x0b3b2c }));
+        roof.position.set(bx, 5.2, bz); roof.rotation.y = Math.PI / 4;
+        const post = new THREE.Mesh(new THREE.BoxGeometry(5.5, 4.2, 3.2), new THREE.MeshStandardMaterial({ color: 0x261b2e }));
+        post.position.set(bx, 2.1, bz);
+        scene.add(roof, post);
+      } else if (item.id === 'naruto') {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.55, 0.7), new THREE.MeshStandardMaterial({ color: 0xd9480f, emissive: 0x5c1900 }));
+        beam.position.set(bx, 5.4, bz);
+        const lPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.42, 5.6, 10), new THREE.MeshStandardMaterial({ color: 0xb53709 }));
+        lPillar.position.set(bx - 2.6, 2.8, bz);
+        const rPillar = lPillar.clone(); rPillar.position.set(bx + 2.6, 2.8, bz);
+        scene.add(beam, lPillar, rPillar);
+      } else if (item.id === 'solo') {
+        for (let k = -1; k <= 1; k++) {
+          const shard = new THREE.Mesh(new THREE.OctahedronGeometry(1.7 + Math.abs(k) * 0.4, 0), new THREE.MeshStandardMaterial({ color: 0x4c1d95, emissive: 0x7e22ce, emissiveIntensity: 0.7 }));
+          shard.scale.set(0.7, 2.2, 0.7);
+          shard.position.set(bx + k * 2.2, 2.6 + (k === 0 ? 1.8 : 0), bz);
+          scene.add(shard);
+        }
+      } else {
+        for (let k = 0; k < 3; k++) {
+          const bldg = new THREE.Mesh(
+            new THREE.BoxGeometry(3.2, 6 + k * 2.4, 3.2),
+            new THREE.MeshStandardMaterial({ color: 0x1d1830, emissive: k === 1 ? 0x92400e : 0x3b0764, emissiveIntensity: 0.35 })
+          );
+          bldg.position.set(bx + (k - 1) * 3.4, 3 + k * 1.2, bz);
+          scene.add(bldg);
+        }
+      }
     });
 
-    // Portal central (Inicialmente sellado / inactivo)
+    // Portal central
     const portal = new THREE.Group();
-    portal.position.set(0, 2.5, 0);
-    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.2, 16, 48), new THREE.MeshStandardMaterial({ color: 0x4a2c7a, emissive: 0x1f0d3d }));
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.85, 0.08, 12, 48), new THREE.MeshBasicMaterial({ color: 0x8a3bb8 }));
-    const coreMat = new THREE.MeshBasicMaterial({ color: 0x180b30, transparent: true, opacity: 0.4, side: THREE.DoubleSide });
+    portal.position.set(0, 2.6, 0);
+    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.22, 16, 48), new THREE.MeshStandardMaterial({ color: 0x5b21b6, emissive: 0x2e1065 }));
+    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.09, 12, 48), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0x1e1b4b, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
     const core = new THREE.Mesh(new THREE.CircleGeometry(2.1, 36), coreMat);
     portal.add(ring1, ring2, core);
     scene.add(portal);
@@ -307,26 +358,22 @@
     const nodes = quests.map(q => {
       const g = new THREE.Group();
       g.position.set(...q.pos);
-      const mat = new THREE.MeshStandardMaterial({ color: q.color, emissive: q.color, emissiveIntensity: 0.6, roughness: 0.2 });
-      
+      const mat = new THREE.MeshStandardMaterial({ color: q.color, emissive: q.color, emissiveIntensity: 0.65, roughness: 0.2 });
       let mesh;
-      if (q.shape === 'rose') {
-        mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.6, 0), mat);
-      } else if (q.shape === 'flask') {
-        mesh = new THREE.Mesh(new THREE.SphereGeometry(0.48, 16, 16), mat);
+      if (q.shape === 'rose') mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.62, 0), mat);
+      else if (q.shape === 'flask') {
+        mesh = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), mat);
         const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.45, 12), mat);
-        neck.position.y = 0.5; g.add(neck);
+        neck.position.y = 0.52; g.add(neck);
       } else if (q.shape === 'scroll') {
-        mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.1, 14), mat);
+        mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 1.15, 14), mat);
         mesh.rotation.z = Math.PI / 3;
       } else if (q.shape === 'crystal') {
-        mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), mat);
+        mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.68, 0), mat);
         mesh.scale.set(0.75, 1.35, 0.75);
-      } else {
-        mesh = new THREE.Mesh(new THREE.TorusKnotGeometry(0.38, 0.12, 48, 8), mat);
-      }
+      } else mesh = new THREE.Mesh(new THREE.TorusKnotGeometry(0.38, 0.12, 48, 8), mat);
 
-      const halo = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.04, 8, 28), new THREE.MeshBasicMaterial({ color: q.color }));
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.045, 8, 28), new THREE.MeshBasicMaterial({ color: q.color }));
       halo.rotation.x = Math.PI / 2;
       g.add(mesh, halo);
       scene.add(g);
@@ -335,12 +382,12 @@
 
     // Estrellas
     const starPts = [];
-    for (let i = 0; i < 450; i++) {
-      starPts.push((Math.random() - 0.5) * 110, Math.random() * 50 + 5, (Math.random() - 0.5) * 110);
+    for (let i = 0; i < 520; i++) {
+      starPts.push((Math.random() - 0.5) * 140, Math.random() * 55 + 6, (Math.random() - 0.5) * 140);
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
-    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xf5d0fe, size: 0.28 })));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xf5d0fe, size: 0.32 })));
 
     // Confeti final
     const confetti = [];
@@ -360,13 +407,12 @@
 
     // --- Controles y Estado ---
     let started = false, paused = false, cinema = false, cinemaTime = 0;
-    let playerPos = new THREE.Vector3(0, 1.7, 10);
-    let yaw = 0, pitch = -0.05;
+    let playerPos = new THREE.Vector3(0, 1.7, 11);
+    let yaw = 0, pitch = -0.04;
     let dashTimer = 0, dashCooldown = 0;
     let solvedCount = 0, portalReady = false;
     const ranks = ['E', 'D', 'C', 'B', 'A', 'S'];
 
-    // Joystick
     const joyZone = document.getElementById('joyZone');
     const joyKnob = document.getElementById('joyKnob');
     let joyId = null, joyVec = { x: 0, y: 0 };
@@ -406,7 +452,6 @@
       joyVec.y = dy / maxJoy;
     }
 
-    // Mirar deslizando
     let lookId = null, lastLookX = 0, lastLookY = 0;
     renderer.domElement.addEventListener('touchstart', e => {
       if (paused || cinema) return;
@@ -426,12 +471,10 @@
       pitch = Math.max(-0.45, Math.min(0.45, pitch - dy * 0.0045));
     }
 
-    // Teclado PC
     const keys = {};
     window.addEventListener('keydown', e => keys[e.code] = true);
     window.addEventListener('keyup', e => keys[e.code] = false);
 
-    // Dash
     document.getElementById('dashBtn').addEventListener('click', () => {
       if (started && !paused && !cinema && dashCooldown <= 0) {
         dashTimer = 0.22; dashCooldown = 1.2;
@@ -439,7 +482,6 @@
       }
     });
 
-    // Toast
     let toastId;
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -448,10 +490,8 @@
       toastId = setTimeout(() => el.classList.remove('show'), 2500);
     }
 
-    // Pregunta anime
-    let activeNode = null;
     function openQuiz(node) {
-      paused = true; activeNode = node;
+      paused = true;
       document.getElementById('qAnime').textContent = node.q.anime;
       document.getElementById('qTitle').textContent = node.q.title;
       document.getElementById('qText').textContent = node.q.q;
@@ -462,7 +502,7 @@
         btn.className = 'opt-btn';
         btn.textContent = txt;
         btn.onclick = () => {
-          if (idx === 0) {
+          if (idx === node.q.correctIndex) {
             claimNode(node, true);
           } else {
             toast(node.q.hint);
@@ -484,20 +524,20 @@
       playTone(clean ? 880 : 660, 0.24, 'triangle');
       toast(clean ? `¡Rango subido! Recuerdo de ${node.q.anime}` : `Recuerdo de ${node.q.anime} obtenido`);
       document.getElementById('quizModal').classList.add('hidden');
-      paused = false; activeNode = null;
+      paused = false;
 
       if (solvedCount === 5) {
         portalReady = true;
         ring1.material.color.setHex(0xff00aa);
         ring1.material.emissive.setHex(0xff33aa);
         ring1.material.emissiveIntensity = 2.0;
+        sealRing.material.color.setHex(0xf472b6);
         coreMat.color.setHex(0xe040fb); coreMat.opacity = 0.88;
         playFanfare();
-        toast('✨ ¡El portal central se ha encendido! Dirígete al centro.');
+        toast('✨ ¡El portal central se ha encendido! Ve al centro.');
       }
     }
 
-    // Cinemática final
     const lines = [
       '¡Todos los recuerdos reunidos!',
       'Misión completada... Rango S alcanzado.',
@@ -568,9 +608,9 @@
         if (dashCooldown > 0) dashCooldown -= dt;
 
         const distCenter = Math.hypot(playerPos.x, playerPos.z);
-        if (distCenter > 25.0) {
-          playerPos.x = (playerPos.x / distCenter) * 25.0;
-          playerPos.z = (playerPos.z / distCenter) * 25.0;
+        if (distCenter > 25.5) {
+          playerPos.x = (playerPos.x / distCenter) * 25.5;
+          playerPos.z = (playerPos.z / distCenter) * 25.5;
         }
 
         camera.position.copy(playerPos);
@@ -578,7 +618,6 @@
         camera.rotation.y = yaw;
         camera.rotation.x = pitch;
 
-        let targetPos = new THREE.Vector3(0, 2.5, 0);
         let label = '¡Entra al portal central!';
         if (!portalReady) {
           let bestDist = Infinity, bestNode = null;
@@ -589,11 +628,8 @@
               if (d < 2.2) openQuiz(n);
             }
           });
-          if (bestNode) {
-            targetPos.set(...bestNode.q.pos);
-            label = `Siguiente: ${bestNode.q.anime} (${Math.round(bestDist)}m)`;
-          }
-        } else if (distCenter < 2.8) {
+          if (bestNode) label = `Siguiente: ${bestNode.q.anime} (${Math.round(bestDist)}m)`;
+        } else if (distCenter < 2.9) {
           startCinema();
         }
         document.getElementById('compass').textContent = label;
